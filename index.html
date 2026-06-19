@@ -65,31 +65,57 @@
                 <h3 class="text-sm font-medium text-gray-300">2. Configure Mold</h3>
                 
                 <div>
-                    <div class="flex justify-between">
-                        <label class="block text-xs text-gray-400 mb-1" title="Gap between male and female parts for the leather.">Leather Thickness (Gap)</label>
-                        <span id="val-leather" class="text-xs text-gray-300">2.0</span>
+                    <div class="flex justify-between items-center mb-1">
+                        <div class="group relative flex items-center gap-1 cursor-help">
+                            <label class="block text-xs text-gray-400">Leather Thickness (Gap)</label>
+                            <svg class="w-3.5 h-3.5 text-gray-500 hover:text-blue-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <div class="hidden group-hover:block absolute z-50 w-56 p-2 text-xs bg-gray-700 text-gray-200 border border-gray-600 rounded shadow-xl top-5 left-0">
+                                The exact thickness of the leather you intend to use. This creates a uniform gap between the male and female mold halves to accommodate the material.
+                            </div>
+                        </div>
+                        <span id="val-leather" class="text-xs text-gray-300 font-mono">2.0 mm</span>
                     </div>
                     <input type="range" id="leather-thickness" min="0" max="10" step="0.1" value="2.0" class="w-full h-1.5 bg-gray-600 rounded-lg appearance-none cursor-pointer">
                 </div>
 
                 <div>
-                    <div class="flex justify-between">
-                        <label class="block text-xs text-gray-400 mb-1" title="Extra flat border area around the object.">Mold Margin (Flange)</label>
-                        <span id="val-margin" class="text-xs text-gray-300">10.0</span>
+                    <div class="flex justify-between items-center mb-1">
+                        <div class="group relative flex items-center gap-1 cursor-help">
+                            <label class="block text-xs text-gray-400">Mold Margin (Flange)</label>
+                            <svg class="w-3.5 h-3.5 text-gray-500 hover:text-blue-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <div class="hidden group-hover:block absolute z-50 w-56 p-2 text-xs bg-gray-700 text-gray-200 border border-gray-600 rounded shadow-xl top-5 left-0">
+                                The extra flat border space generated around the outside of your object. This provides surface area for clamps or press plates to squeeze the molds together.
+                            </div>
+                        </div>
+                        <span id="val-margin" class="text-xs text-gray-300 font-mono">10.0 mm</span>
                     </div>
                     <input type="range" id="mold-margin" min="0" max="50" step="1" value="10.0" class="w-full h-1.5 bg-gray-600 rounded-lg appearance-none cursor-pointer">
                 </div>
 
                 <div>
-                    <div class="flex justify-between">
-                        <label class="block text-xs text-gray-400 mb-1" title="Thickness of the solid block at its thinnest point.">Base Thickness</label>
-                        <span id="val-base" class="text-xs text-gray-300">5.0</span>
+                    <div class="flex justify-between items-center mb-1">
+                        <div class="group relative flex items-center gap-1 cursor-help">
+                            <label class="block text-xs text-gray-400">Base Thickness</label>
+                            <svg class="w-3.5 h-3.5 text-gray-500 hover:text-blue-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <div class="hidden group-hover:block absolute z-50 w-56 p-2 text-xs bg-gray-700 text-gray-200 border border-gray-600 rounded shadow-xl top-5 left-0">
+                                The minimum thickness of the solid block forming the base of both mold halves at their thinnest point. Higher values add structural rigidity against press forces.
+                            </div>
+                        </div>
+                        <span id="val-base" class="text-xs text-gray-300 font-mono">5.0 mm</span>
                     </div>
                     <input type="range" id="base-thickness" min="1" max="50" step="1" value="5.0" class="w-full h-1.5 bg-gray-600 rounded-lg appearance-none cursor-pointer">
                 </div>
 
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">Mold Detail Resolution</label>
+                    <div class="flex justify-between items-center mb-1">
+                        <div class="group relative flex items-center gap-1 cursor-help">
+                            <label class="block text-xs text-gray-400">Mold Detail Resolution</label>
+                            <svg class="w-3.5 h-3.5 text-gray-500 hover:text-blue-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <div class="hidden group-hover:block absolute z-50 w-56 p-2 text-xs bg-gray-700 text-gray-200 border border-gray-600 rounded shadow-xl top-5 left-0">
+                                The density of the 3D grid used to generate the mold. Higher resolution captures more detail and smoothness but takes longer to compute and creates larger STL files.
+                            </div>
+                        </div>
+                    </div>
                     <select id="resolution" class="w-full bg-gray-700 border border-gray-600 text-sm rounded-md focus:ring-blue-500 focus:border-blue-500 block p-2">
                         <option value="128">Low (128x128 - Fast)</option>
                         <option value="256" selected>Medium (256x256)</option>
@@ -97,8 +123,14 @@
                     </select>
                 </div>
 
-                <div class="flex items-center justify-between pt-2 border-t border-gray-700">
-                    <label class="block text-xs text-gray-400 pr-4" title="Scales down the male mold so the final leather object matches the original STL size.">Compensate Leather Thickness</label>
+                <div class="flex items-center justify-between pt-2 border-t border-gray-700 group relative">
+                    <div class="flex items-center gap-1 cursor-help">
+                        <label class="block text-xs text-gray-400">Compensate Leather Thickness</label>
+                        <svg class="w-3.5 h-3.5 text-gray-500 hover:text-blue-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <div class="hidden group-hover:block absolute z-50 w-56 p-2 text-xs bg-gray-700 text-gray-200 border border-gray-600 rounded shadow-xl bottom-6 left-0">
+                            Mathematically shrinks the male (bottom) mold slightly based on the gap setting. This ensures the final outer dimensions of the molded leather exactly match your original uploaded STL.
+                        </div>
+                    </div>
                     <input type="checkbox" id="compensate-thickness" class="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500 cursor-pointer" checked>
                 </div>
             </div>
@@ -157,7 +189,7 @@
         const viewMolds = document.getElementById('view-molds');
         const loadingOverlay = document.getElementById('loading-overlay');
 
-        // Sync Sliders with Text
+        // Sync Sliders with Text + Units
         const labelMap = {
             'leather-thickness': 'val-leather',
             'mold-margin': 'val-margin',
@@ -166,7 +198,12 @@
         ['leather-thickness', 'mold-margin', 'base-thickness'].forEach(id => {
             const input = document.getElementById(id);
             const label = document.getElementById(labelMap[id]);
-            input.addEventListener('input', (e) => { label.innerText = parseFloat(e.target.value).toFixed(1); });
+            // Init
+            label.innerText = parseFloat(input.value).toFixed(1) + ' mm';
+            // On Input
+            input.addEventListener('input', (e) => { 
+                label.innerText = parseFloat(e.target.value).toFixed(1) + ' mm'; 
+            });
         });
 
         // --- Three.js Setup ---
@@ -346,26 +383,6 @@
                 });
 
                 const renderMesh = new THREE.Mesh(originalMesh.geometry, depthMat);
-                
-                // Apply Compensation Scale
-                const compensate = document.getElementById('compensate-thickness').checked;
-                if (compensate) {
-                    const size = new THREE.Vector3();
-                    box.getSize(size);
-                    
-                    // Shrink X/Y by 2x leather thickness, shrink Z by 1x (leaving bottom flush)
-                    const sx = Math.max(0.01, (size.x - 2 * leatherThick) / size.x);
-                    const sy = Math.max(0.01, (size.y - 2 * leatherThick) / size.y);
-                    const sz = Math.max(0.01, (size.z - leatherThick) / size.z); 
-                    
-                    renderMesh.scale.set(sx, sy, sz);
-                    
-                    // Re-align the bottom to remain perfectly flat against the mold base
-                    // Since mesh local origin is 0,0,0, scaling moves the bottom up. We push it back down.
-                    renderMesh.position.z = minZ - (minZ * sz);
-                    renderMesh.updateMatrixWorld(true);
-                }
-
                 offScene.add(renderMesh);
 
                 renderer.setRenderTarget(renderTarget);
@@ -376,14 +393,59 @@
                 const buffer = new Uint8Array(res * res * 4);
                 renderer.readRenderTargetPixels(renderTarget, 0, 0, res, res, buffer);
 
-                const params = {
-                    width, height, res, 
-                    minZ, maxZ, leatherThick, baseThick
-                };
+                // Decode raw Z values
+                const zValsRaw = new Float32Array(res * res);
+                for(let j=0; j<res; j++) {
+                    for(let i=0; i<res; i++) {
+                        const idx = (j * res + i) * 4;
+                        const R = buffer[idx];
+                        const G = buffer[idx+1];
+                        const B = buffer[idx+2];
+                        const normalizedZ = (R * 65536 + G * 256 + B) / 16777215.0;
+                        zValsRaw[j*res + i] = minZ + normalizedZ * (maxZ - minZ);
+                    }
+                }
+
+                // Morphological Filter: 3x3 Max Dilation Filter to close/ignore inner pits & holes
+                const zValsSmooth = new Float32Array(res * res);
+                for(let j=0; j<res; j++) {
+                    for(let i=0; i<res; i++) {
+                        let maxZ_local = -Infinity;
+                        for(let dj=-1; dj<=1; dj++) {
+                            for(let di=-1; di<=1; di++) {
+                                let nj = j + dj;
+                                let ni = i + di;
+                                if(nj>=0 && nj<res && ni>=0 && ni<res) {
+                                    maxZ_local = Math.max(maxZ_local, zValsRaw[nj*res + ni]);
+                                }
+                            }
+                        }
+                        zValsSmooth[j*res + i] = maxZ_local;
+                    }
+                }
+
+                const dx = width / (res - 1);
+                const dy = height / (res - 1);
+                const compensate = document.getElementById('compensate-thickness').checked;
+                
+                let zValsTop, zValsBot;
+                
+                // Apply True 3D Minkowski Sum to guarantee uniform thickness gap across X, Y, and Z
+                if (compensate) {
+                    // Outer dimensions match original. Female is flush, Male is eroded.
+                    zValsTop = zValsSmooth; 
+                    zValsBot = applyMinkowski(zValsSmooth, res, dx, dy, leatherThick, false);
+                } else {
+                    // Inner dimensions match original. Male is flush, Female is dilated.
+                    zValsTop = applyMinkowski(zValsSmooth, res, dx, dy, leatherThick, true);
+                    zValsBot = zValsSmooth;
+                }
+
+                const params = { width, height, res, baseThick, dx, dy };
 
                 // 2. Build Geometries
-                const botGeo = buildMoldGeometry(buffer, false, params);
-                const topGeo = buildMoldGeometry(buffer, true, params);
+                const botGeo = buildMoldGeometry(zValsBot, false, params);
+                const topGeo = buildMoldGeometry(zValsTop, true, params);
 
                 // 3. Update Scene
                 if (topMoldMesh) scene.remove(topMoldMesh);
@@ -411,59 +473,64 @@
             }
         }
 
-        function buildMoldGeometry(depthBuffer, isTop, params) {
-            const { width, height, res, minZ, maxZ, leatherThick, baseThick } = params;
+        function applyMinkowski(zVals, res, dx, dy, T, isDilation) {
+            if (T <= 0.001) return new Float32Array(zVals);
+            
+            const out = new Float32Array(res * res);
+            const windowX = Math.ceil(T / dx);
+            const windowY = Math.ceil(T / dy);
+            const T2 = T * T;
+            
+            for (let j = 0; j < res; j++) {
+                for (let i = 0; i < res; i++) {
+                    let bestZ = isDilation ? -Infinity : Infinity;
+                    
+                    let min_dj = Math.max(-windowY, -j);
+                    let max_dj = Math.min(windowY, res - 1 - j);
+                    let min_di = Math.max(-windowX, -i);
+                    let max_di = Math.min(windowX, res - 1 - i);
+
+                    for (let dj = min_dj; dj <= max_dj; dj++) {
+                        let yDist2 = (dj * dy) * (dj * dy);
+                        if (yDist2 > T2) continue;
+                        
+                        let rowOffset = (j + dj) * res;
+                        
+                        for (let di = min_di; di <= max_di; di++) {
+                            let r2 = (di * dx) * (di * dx) + yDist2;
+                            if (r2 <= T2) {
+                                let dz = Math.sqrt(T2 - r2);
+                                let neighborZ = zVals[rowOffset + (i + di)];
+                                
+                                if (isDilation) {
+                                    if (neighborZ + dz > bestZ) bestZ = neighborZ + dz;
+                                } else {
+                                    if (neighborZ - dz < bestZ) bestZ = neighborZ - dz;
+                                }
+                            }
+                        }
+                    }
+                    out[j * res + i] = bestZ;
+                }
+            }
+            return out;
+        }
+
+        function buildMoldGeometry(zVals, isTop, params) {
+            const { width, height, res, baseThick, dx, dy } = params;
 
             const verts = [];
             const indices = [];
 
-            const dx = width / (res - 1);
-            const dy = height / (res - 1);
             const minX = -width / 2;
             const maxY = height / 2;
-
-            // Z mapping
-            const zVals = new Float32Array(res * res);
-            for(let j=0; j<res; j++) {
-                for(let i=0; i<res; i++) {
-                    const idx = (j * res + i) * 4;
-                    
-                    // Unpack 24-bit RGB mathematically
-                    const R = depthBuffer[idx];
-                    const G = depthBuffer[idx+1];
-                    const B = depthBuffer[idx+2];
-                    const normalizedZ = (R * 65536 + G * 256 + B) / 16777215.0;
-                    
-                    let z = minZ + normalizedZ * (maxZ - minZ);
-                    if (isTop) z += leatherThick;
-                    zVals[j*res + i] = z;
-                }
-            }
-
-            // Morphological Filter: 3x3 Max Dilation Filter to close/ignore inner pits & holes
-            const zValsFiltered = new Float32Array(res * res);
-            for(let j=0; j<res; j++) {
-                for(let i=0; i<res; i++) {
-                    let maxZ_local = -Infinity;
-                    for(let dj=-1; dj<=1; dj++) {
-                        for(let di=-1; di<=1; di++) {
-                            let nj = j + dj;
-                            let ni = i + di;
-                            if(nj>=0 && nj<res && ni>=0 && ni<res) {
-                                maxZ_local = Math.max(maxZ_local, zVals[nj*res + ni]);
-                            }
-                        }
-                    }
-                    zValsFiltered[j*res + i] = maxZ_local;
-                }
-            }
 
             // Top Surface Vertices
             for(let j=0; j<res; j++) {
                 let y = maxY - j * dy;
                 for(let i=0; i<res; i++) {
                     let x = minX + i * dx;
-                    verts.push(x, y, zValsFiltered[j*res + i]); // Feed the filtered smooth data
+                    verts.push(x, y, zVals[j*res + i]); 
                 }
             }
 
@@ -489,7 +556,16 @@
 
             // Base/Ceiling Vertices
             const baseStartIndex = verts.length / 3;
-            const flatZ = isTop ? (maxZ + baseThick + leatherThick) : (minZ - baseThick);
+            
+            // Calculate absolute boundaries for this specific mold half
+            let localMaxZ = -Infinity;
+            let localMinZ = Infinity;
+            for(let i=0; i<zVals.length; i++) {
+                if (zVals[i] > localMaxZ) localMaxZ = zVals[i];
+                if (zVals[i] < localMinZ) localMinZ = zVals[i];
+            }
+            
+            const flatZ = isTop ? (localMaxZ + baseThick) : (localMinZ - baseThick);
 
             for(let j=0; j<res; j++) {
                 let y = maxY - j * dy;

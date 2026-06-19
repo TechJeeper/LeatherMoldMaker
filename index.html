@@ -96,6 +96,11 @@
                         <option value="512">High (512x512 - Slow)</option>
                     </select>
                 </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-gray-700">
+                    <label class="block text-xs text-gray-400 pr-4" title="Scales down the male mold so the final leather object matches the original STL size.">Compensate Leather Thickness</label>
+                    <input type="checkbox" id="compensate-thickness" class="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500 cursor-pointer" checked>
+                </div>
             </div>
 
             <!-- Generate -->
@@ -341,6 +346,26 @@
                 });
 
                 const renderMesh = new THREE.Mesh(originalMesh.geometry, depthMat);
+                
+                // Apply Compensation Scale
+                const compensate = document.getElementById('compensate-thickness').checked;
+                if (compensate) {
+                    const size = new THREE.Vector3();
+                    box.getSize(size);
+                    
+                    // Shrink X/Y by 2x leather thickness, shrink Z by 1x (leaving bottom flush)
+                    const sx = Math.max(0.01, (size.x - 2 * leatherThick) / size.x);
+                    const sy = Math.max(0.01, (size.y - 2 * leatherThick) / size.y);
+                    const sz = Math.max(0.01, (size.z - leatherThick) / size.z); 
+                    
+                    renderMesh.scale.set(sx, sy, sz);
+                    
+                    // Re-align the bottom to remain perfectly flat against the mold base
+                    // Since mesh local origin is 0,0,0, scaling moves the bottom up. We push it back down.
+                    renderMesh.position.z = minZ - (minZ * sz);
+                    renderMesh.updateMatrixWorld(true);
+                }
+
                 offScene.add(renderMesh);
 
                 renderer.setRenderTarget(renderTarget);

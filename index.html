@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leather Wet Mold Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js and add-ons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        body { margin: 0; overflow: hidden; }
+        #canvas-container { width: 100%; height: 100%; }
+        /* Custom scrollbar for sidebar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+        
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.1);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            border-left-color: #3b82f6;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="flex h-screen bg-gray-900 text-gray-200 font-sans antialiased">
+
+    <!-- Sidebar Controls -->
+    <div class="w-80 bg-gray-800 border-r border-gray-700 flex flex-col shadow-2xl z-10">
+        <div class="p-5 border-b border-gray-700">
+            <h1 class="text-xl font-bold text-white flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                Wet Mold Studio
+            </h1>
+            <p class="text-xs text-gray-400 mt-1">Generate reliable 2-part stamp molds.</p>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-6">
+            
+            <!-- Upload Section -->
+            <div class="space-y-2">
+                <label class="block text-sm font-medium text-gray-300">1. Upload Object (STL)</label>
+                <div class="relative group">
+                    <div class="absolute inset-0 bg-blue-500 rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-200"></div>
+                    <label class="relative flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer bg-gray-800 hover:border-blue-500 hover:bg-gray-700 transition">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <svg class="w-6 h-6 text-gray-400 group-hover:text-blue-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                            <p class="text-xs text-gray-400"><span class="font-semibold text-gray-200">Click to upload</span> or drag</p>
+                        </div>
+                        <input type="file" id="file-input" accept=".stl" class="hidden" />
+                    </label>
+                </div>
+                <div id="file-info" class="text-xs text-blue-400 hidden">Loaded: <span id="filename"></span></div>
+            </div>
+
+            <!-- Parameters Section -->
+            <div class="space-y-4 pt-4 border-t border-gray-700">
+                <h3 class="text-sm font-medium text-gray-300">2. Configure Mold</h3>
+                
+                <div>
+                    <div class="flex justify-between">
+                        <label class="block text-xs text-gray-400 mb-1" title="Gap between male and female parts for the leather.">Leather Thickness (Gap)</label>
+                        <span id="val-leather" class="text-xs text-gray-300">2.0</span>
+                    </div>
+                    <input type="range" id="leather-thickness" min="0" max="10" step="0.1" value="2.0" class="w-full h-1.5 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <div>
+                    <div class="flex justify-between">
+                        <label class="block text-xs text-gray-400 mb-1" title="Extra flat border area around the object.">Mold Margin (Flange)</label>
+                        <span id="val-margin" class="text-xs text-gray-300">10.0</span>
+                    </div>
+                    <input type="range" id="mold-margin" min="0" max="50" step="1" value="10.0" class="w-full h-1.5 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <div>
+                    <div class="flex justify-between">
+                        <label class="block text-xs text-gray-400 mb-1" title="Thickness of the solid block at its thinnest point.">Base Thickness</label>
+                        <span id="val-base" class="text-xs text-gray-300">5.0</span>
+                    </div>
+                    <input type="range" id="base-thickness" min="1" max="50" step="1" value="5.0" class="w-full h-1.5 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Mold Detail Resolution</label>
+                    <select id="resolution" class="w-full bg-gray-700 border border-gray-600 text-sm rounded-md focus:ring-blue-500 focus:border-blue-500 block p-2">
+                        <option value="128">Low (128x128 - Fast)</option>
+                        <option value="256" selected>Medium (256x256)</option>
+                        <option value="512">High (512x512 - Slow)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Generate -->
+            <div class="pt-4 border-t border-gray-700">
+                <button id="btn-generate" disabled class="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-gray-600 disabled:text-gray-400 text-white font-medium py-2.5 rounded-lg transition shadow-lg flex justify-center items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    Generate Molds
+                </button>
+            </div>
+
+            <!-- Export Section -->
+            <div class="space-y-3 pt-4 border-t border-gray-700">
+                <h3 class="text-sm font-medium text-gray-300">3. Export STLs</h3>
+                <button id="btn-export-top" disabled class="w-full bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-white text-sm font-medium py-2 px-4 rounded-md transition flex items-center justify-between">
+                    Export Female Mold (Top)
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                </button>
+                <button id="btn-export-bot" disabled class="w-full bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-white text-sm font-medium py-2 px-4 rounded-md transition flex items-center justify-between">
+                    Export Male Mold (Bottom)
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Main Viewport -->
+    <div class="flex-1 relative bg-gray-900" id="viewport">
+        <!-- View Toggles -->
+        <div class="absolute top-4 left-4 z-10 bg-gray-800 p-1 rounded-lg border border-gray-700 flex shadow-lg">
+            <button id="view-original" class="px-3 py-1 text-sm rounded-md bg-blue-600 text-white font-medium transition">Original</button>
+            <button id="view-molds" class="px-3 py-1 text-sm rounded-md text-gray-400 hover:text-white font-medium transition">Molds</button>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="absolute inset-0 bg-gray-900 bg-opacity-80 z-20 flex flex-col items-center justify-center hidden">
+            <div class="spinner mb-4"></div>
+            <p class="text-blue-400 font-medium">Computing Heightfield Molds...</p>
+            <p class="text-xs text-gray-400 mt-2">High resolutions may take a few moments.</p>
+        </div>
+
+        <div id="canvas-container"></div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const fileInput = document.getElementById('file-input');
+        const fileInfo = document.getElementById('file-info');
+        const filenameDisplay = document.getElementById('filename');
+        const btnGenerate = document.getElementById('btn-generate');
+        const btnExportTop = document.getElementById('btn-export-top');
+        const btnExportBot = document.getElementById('btn-export-bot');
+        const viewOriginal = document.getElementById('view-original');
+        const viewMolds = document.getElementById('view-molds');
+        const loadingOverlay = document.getElementById('loading-overlay');
+
+        // Sync Sliders with Text
+        const labelMap = {
+            'leather-thickness': 'val-leather',
+            'mold-margin': 'val-margin',
+            'base-thickness': 'val-base'
+        };
+        ['leather-thickness', 'mold-margin', 'base-thickness'].forEach(id => {
+            const input = document.getElementById(id);
+            const label = document.getElementById(labelMap[id]);
+            input.addEventListener('input', (e) => { label.innerText = parseFloat(e.target.value).toFixed(1); });
+        });
+
+        // --- Three.js Setup ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x1a1a1a);
+
+        // Add a grid
+        const gridHelper = new THREE.GridHelper(200, 40, 0x444444, 0x2a2a2a);
+        gridHelper.rotation.x = Math.PI / 2; // XY plane Grid
+        scene.add(gridHelper);
+
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 10000);
+        camera.position.set(0, -100, 100);
+        camera.up.set(0, 0, 1); // Z is up
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.target.set(0, 0, 0);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+        
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(50, -50, 100);
+        scene.add(dirLight);
+
+        // State variables
+        let originalMesh = null;
+        let topMoldMesh = null;
+        let bottomMoldMesh = null;
+
+        // Visual Materials (Matching user's reference image vibes)
+        const matOriginal = new THREE.MeshStandardMaterial({ color: 0xd92d2d, roughness: 0.4, metalness: 0.1 });
+        const matMoldTop = new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 0.5, metalness: 0.1, transparent: true, opacity: 0.8 });
+        const matMoldBot = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.5, metalness: 0.1 });
+
+        // --- File Upload ---
+        const loader = new THREE.STLLoader();
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            filenameDisplay.innerText = file.name;
+            fileInfo.classList.remove('hidden');
+            btnGenerate.disabled = false;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const data = event.target.result;
+                const geometry = loader.parse(data);
+                
+                setupOriginalModel(geometry);
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        function setupOriginalModel(geometry) {
+            // Clean up old
+            if (originalMesh) scene.remove(originalMesh);
+            if (topMoldMesh) scene.remove(topMoldMesh);
+            if (bottomMoldMesh) scene.remove(bottomMoldMesh);
+            
+            btnExportTop.disabled = true;
+            btnExportBot.disabled = true;
+
+            // Center the geometry
+            geometry.computeBoundingBox();
+            const center = new THREE.Vector3();
+            geometry.boundingBox.getCenter(center);
+            geometry.translate(-center.x, -center.y, -center.z);
+            geometry.computeVertexNormals();
+            geometry.computeBoundingBox();
+
+            originalMesh = new THREE.Mesh(geometry, matOriginal);
+            scene.add(originalMesh);
+
+            // Auto-adjust sliders based on object size
+            const size = new THREE.Vector3();
+            geometry.boundingBox.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z);
+            
+            document.getElementById('mold-margin').value = (maxDim * 0.1).toFixed(1);
+            document.getElementById('base-thickness').value = (maxDim * 0.1).toFixed(1);
+            document.getElementById('leather-thickness').value = (maxDim * 0.05).toFixed(1);
+            ['leather-thickness', 'mold-margin', 'base-thickness'].forEach(id => {
+                document.getElementById(id).dispatchEvent(new Event('input'));
+            });
+
+            // Adjust camera
+            camera.position.set(0, -maxDim * 1.5, maxDim * 1.5);
+            controls.target.set(0, 0, 0);
+            controls.update();
+
+            showOriginalView();
+        }
+
+        // --- Mold Generation (Heightfield Strategy) ---
+        btnGenerate.addEventListener('click', () => {
+            loadingOverlay.classList.remove('hidden');
+            // Allow UI to update before heavy processing
+            setTimeout(generateMolds, 100);
+        });
+
+        function generateMolds() {
+            try {
+                if (!originalMesh) return;
+
+                const res = parseInt(document.getElementById('resolution').value);
+                const margin = parseFloat(document.getElementById('mold-margin').value);
+                const baseThick = parseFloat(document.getElementById('base-thickness').value);
+                const leatherThick = parseFloat(document.getElementById('leather-thickness').value);
+
+                const box = originalMesh.geometry.boundingBox;
+                const width = (box.max.x - box.min.x) + 2 * margin;
+                const height = (box.max.y - box.min.y) + 2 * margin;
+                let minZ = box.min.z;
+                let maxZ = box.max.z;
+                if (maxZ - minZ < 0.001) maxZ = minZ + 0.001; // Prevent div by zero
+
+                // 1. Offscreen Orthographic Depth Render
+                const orthoCam = new THREE.OrthographicCamera(-width/2, width/2, height/2, -height/2, 0.1, (maxZ - minZ) + 200);
+                orthoCam.position.set(0, 0, maxZ + 100); // Look down Z axis safely above object
+                orthoCam.lookAt(0, 0, minZ);
+
+                const renderTarget = new THREE.WebGLRenderTarget(res, res, {
+                    minFilter: THREE.NearestFilter, 
+                    magFilter: THREE.NearestFilter,
+                    format: THREE.RGBAFormat,
+                    type: THREE.UnsignedByteType,
+                    generateMipmaps: false,
+                    depthBuffer: true
+                });
+
+                const offScene = new THREE.Scene();
+                offScene.background = new THREE.Color(0x000000); // Black = minimum height (flat base)
+                
+                // Custom shader totally bypasses native RGBADepthPacking floating point artifacts
+                const depthMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        minZ: { value: minZ },
+                        maxZ: { value: maxZ }
+                    },
+                    vertexShader: `
+                        varying float vZ;
+                        void main() {
+                            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+                            vZ = worldPos.z;
+                            gl_Position = projectionMatrix * viewMatrix * worldPos;
+                        }
+                    `,
+                    fragmentShader: `
+                        uniform float minZ;
+                        uniform float maxZ;
+                        varying float vZ;
+                        
+                        void main() {
+                            // Normalize Z height mapped perfectly [0, 1]
+                            float z = clamp((vZ - minZ) / (maxZ - minZ), 0.0, 1.0);
+                            
+                            // Pack float into 24-bit RGB space
+                            float v = floor(z * 16777215.0 + 0.5);
+                            float r = floor(v / 65536.0);
+                            float g = floor(mod(v, 65536.0) / 256.0);
+                            float b = floor(mod(v, 256.0));
+                            
+                            gl_FragColor = vec4(r / 255.0, g / 255.0, b / 255.0, 1.0);
+                        }
+                    `,
+                    side: THREE.DoubleSide // Ensure we catch faces even if normals are inverted/broken
+                });
+
+                const renderMesh = new THREE.Mesh(originalMesh.geometry, depthMat);
+                offScene.add(renderMesh);
+
+                renderer.setRenderTarget(renderTarget);
+                renderer.render(offScene, orthoCam);
+                renderer.setRenderTarget(null);
+
+                // Read Pixels
+                const buffer = new Uint8Array(res * res * 4);
+                renderer.readRenderTargetPixels(renderTarget, 0, 0, res, res, buffer);
+
+                const params = {
+                    width, height, res, 
+                    minZ, maxZ, leatherThick, baseThick
+                };
+
+                // 2. Build Geometries
+                const botGeo = buildMoldGeometry(buffer, false, params);
+                const topGeo = buildMoldGeometry(buffer, true, params);
+
+                // 3. Update Scene
+                if (topMoldMesh) scene.remove(topMoldMesh);
+                if (bottomMoldMesh) scene.remove(bottomMoldMesh);
+
+                bottomMoldMesh = new THREE.Mesh(botGeo, matMoldBot);
+                topMoldMesh = new THREE.Mesh(topGeo, matMoldTop);
+
+                // Offset to position them side by side
+                bottomMoldMesh.position.x = -width * 0.55;
+                topMoldMesh.position.x = width * 0.55;
+
+                scene.add(bottomMoldMesh);
+                scene.add(topMoldMesh);
+
+                btnExportTop.disabled = false;
+                btnExportBot.disabled = false;
+                showMoldsView();
+
+            } catch(e) {
+                console.error(e);
+                alert("An error occurred during mold generation.");
+            } finally {
+                loadingOverlay.classList.add('hidden');
+            }
+        }
+
+        function buildMoldGeometry(depthBuffer, isTop, params) {
+            const { width, height, res, minZ, maxZ, leatherThick, baseThick } = params;
+
+            const verts = [];
+            const indices = [];
+
+            const dx = width / (res - 1);
+            const dy = height / (res - 1);
+            const minX = -width / 2;
+            const maxY = height / 2;
+
+            // Z mapping
+            const zVals = new Float32Array(res * res);
+            for(let j=0; j<res; j++) {
+                for(let i=0; i<res; i++) {
+                    const idx = (j * res + i) * 4;
+                    
+                    // Unpack 24-bit RGB mathematically
+                    const R = depthBuffer[idx];
+                    const G = depthBuffer[idx+1];
+                    const B = depthBuffer[idx+2];
+                    const normalizedZ = (R * 65536 + G * 256 + B) / 16777215.0;
+                    
+                    let z = minZ + normalizedZ * (maxZ - minZ);
+                    if (isTop) z += leatherThick;
+                    zVals[j*res + i] = z;
+                }
+            }
+
+            // Morphological Filter: 3x3 Max Dilation Filter to close/ignore inner pits & holes
+            const zValsFiltered = new Float32Array(res * res);
+            for(let j=0; j<res; j++) {
+                for(let i=0; i<res; i++) {
+                    let maxZ_local = -Infinity;
+                    for(let dj=-1; dj<=1; dj++) {
+                        for(let di=-1; di<=1; di++) {
+                            let nj = j + dj;
+                            let ni = i + di;
+                            if(nj>=0 && nj<res && ni>=0 && ni<res) {
+                                maxZ_local = Math.max(maxZ_local, zVals[nj*res + ni]);
+                            }
+                        }
+                    }
+                    zValsFiltered[j*res + i] = maxZ_local;
+                }
+            }
+
+            // Top Surface Vertices
+            for(let j=0; j<res; j++) {
+                let y = maxY - j * dy;
+                for(let i=0; i<res; i++) {
+                    let x = minX + i * dx;
+                    verts.push(x, y, zValsFiltered[j*res + i]); // Feed the filtered smooth data
+                }
+            }
+
+            // Top Surface Indices
+            for(let j=0; j<res-1; j++) {
+                for(let i=0; i<res-1; i++) {
+                    const a = j * res + i;
+                    const b = j * res + i + 1;
+                    const c = (j + 1) * res + i;
+                    const d = (j + 1) * res + i + 1;
+
+                    if (!isTop) {
+                        // Bottom mold faces UP
+                        indices.push(a, c, b);
+                        indices.push(b, c, d);
+                    } else {
+                        // Top mold cavity faces DOWN
+                        indices.push(a, b, c);
+                        indices.push(b, d, c);
+                    }
+                }
+            }
+
+            // Base/Ceiling Vertices
+            const baseStartIndex = verts.length / 3;
+            const flatZ = isTop ? (maxZ + baseThick + leatherThick) : (minZ - baseThick);
+
+            for(let j=0; j<res; j++) {
+                let y = maxY - j * dy;
+                for(let i=0; i<res; i++) {
+                    let x = minX + i * dx;
+                    verts.push(x, y, flatZ);
+                }
+            }
+
+            // Base/Ceiling Indices
+            for(let j=0; j<res-1; j++) {
+                for(let i=0; i<res-1; i++) {
+                    const a = baseStartIndex + j * res + i;
+                    const b = baseStartIndex + j * res + i + 1;
+                    const c = baseStartIndex + (j + 1) * res + i;
+                    const d = baseStartIndex + (j + 1) * res + i + 1;
+
+                    if (isTop) {
+                        // Ceiling faces UP
+                        indices.push(a, c, b);
+                        indices.push(b, c, d);
+                    } else {
+                        // Base faces DOWN
+                        indices.push(a, b, c);
+                        indices.push(b, d, c);
+                    }
+                }
+            }
+
+            // Walls 
+            function addQuad(v1, v2, v3, v4, faceOut) {
+                if (faceOut) {
+                    indices.push(v1, v2, v3);
+                    indices.push(v2, v4, v3);
+                } else {
+                    indices.push(v1, v3, v2);
+                    indices.push(v2, v3, v4);
+                }
+            }
+
+            // North (+Y)
+            for(let i=0; i<res-1; i++) {
+                addQuad(i, i+1, baseStartIndex + i, baseStartIndex + i + 1, !isTop);
+            }
+            // South (-Y)
+            for(let i=0; i<res-1; i++) {
+                let os = (res - 1) * res;
+                addQuad(os+i, os+i+1, baseStartIndex+os+i, baseStartIndex+os+i+1, isTop);
+            }
+            // West (-X)
+            for(let j=0; j<res-1; j++) {
+                let os1 = j * res; let os2 = (j + 1) * res;
+                addQuad(os1, os2, baseStartIndex+os1, baseStartIndex+os2, isTop);
+            }
+            // East (+X)
+            for(let j=0; j<res-1; j++) {
+                let os1 = j * res + res - 1; let os2 = (j + 1) * res + res - 1;
+                addQuad(os1, os2, baseStartIndex+os1, baseStartIndex+os2, !isTop);
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+            geometry.setIndex(indices);
+            geometry.computeVertexNormals();
+
+            return geometry;
+        }
+
+        // --- UI View Logic ---
+        function showOriginalView() {
+            if (originalMesh) originalMesh.visible = true;
+            if (topMoldMesh) topMoldMesh.visible = false;
+            if (bottomMoldMesh) bottomMoldMesh.visible = false;
+            
+            viewOriginal.classList.replace('bg-transparent', 'bg-blue-600');
+            viewOriginal.classList.replace('text-gray-400', 'text-white');
+            viewMolds.classList.replace('bg-blue-600', 'bg-transparent');
+            viewMolds.classList.replace('text-white', 'text-gray-400');
+        }
+
+        function showMoldsView() {
+            if (!topMoldMesh || !bottomMoldMesh) return;
+            if (originalMesh) originalMesh.visible = false;
+            topMoldMesh.visible = true;
+            bottomMoldMesh.visible = true;
+
+            viewMolds.classList.replace('bg-transparent', 'bg-blue-600');
+            viewMolds.classList.replace('text-gray-400', 'text-white');
+            viewOriginal.classList.replace('bg-blue-600', 'bg-transparent');
+            viewOriginal.classList.replace('text-white', 'text-gray-400');
+        }
+
+        viewOriginal.addEventListener('click', showOriginalView);
+        viewMolds.addEventListener('click', showMoldsView);
+
+        // --- Export logic ---
+        function exportMesh(mesh, filename) {
+            const exporter = new THREE.STLExporter();
+            const stlData = exporter.parse(mesh, { binary: true });
+            
+            const blob = new Blob([stlData], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.style.display = 'none';
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        btnExportTop.addEventListener('click', () => { if(topMoldMesh) exportMesh(topMoldMesh, 'female_mold_top.stl'); });
+        btnExportBot.addEventListener('click', () => { if(bottomMoldMesh) exportMesh(bottomMoldMesh, 'male_mold_bottom.stl'); });
+
+        // --- Render Loop & Resize ---
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+    </script>
+</body>
+</html>
